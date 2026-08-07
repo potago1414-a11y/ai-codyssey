@@ -981,10 +981,10 @@ ubuntu:22.04   Up       ubuntu-practice
 - [x] 컨테이너 삭제 후 볼륨 데이터 영속성 확인
 - [x] Git 사용자 정보 및 기본 브랜치 설정
 - [x] 로컬 Git 저장소 생성 및 커밋
-- [ ] GitHub 원격 저장소 연결 및 업로드
+- [x] GitHub 원격 저장소 연결 및 업로드
 - [ ] GitHub 저장소 연동 증거 추가
 
-> GitHub 관련 항목은 기존 원격 저장소의 잘못된 파일을 정리한 후 마지막에 완료할 예정입니다.
+> GitHub 원격 저장소 연결과 프로젝트 파일 업로드를 완료했습니다.
 
 ## 15. 최종 검증표
 
@@ -1007,7 +1007,7 @@ ubuntu:22.04   Up       ubuntu-practice
 | 볼륨 영속성 | `developer-data:/data` | 성공 | [볼륨 영속성](./images/11-volume-persistence.png) |
 | 컨테이너 중지·재실행 | `docker stop`, `docker start` | 성공 | [중지 및 재실행](./images/13-docker-stop-start.png) |
 | Git 설정 및 커밋 | `git config`, `git log`, `git status` | 성공 | [로컬 Git](./images/12-git-local.png) |
-| GitHub 원격 저장소 | `git remote -v`, `git push` | 진행 예정 | 증거 추가 예정 |
+| | GitHub 원격 저장소 | `git remote -v`, `git push` | 성공 | [Push 결과](./images/14-github-push.png) / [저장소 화면](./images/15-github-repository.png) |
 
 ## 16. 프로젝트 구조
 
@@ -1030,7 +1030,9 @@ developer-workspace/
    ├─ 10-bind-mount.png
    ├─ 11-volume-persistence.png
    ├─ 12-git-local.png
-   └─ 13-docker-stop-start.png
+   ├─ 13-docker-stop-start.png
+   ├─ 14-github-push.png
+   └─ 15-github-repository.png
 ```
 
 - `README.md`: 전체 실습 과정과 실행 결과를 기록한 기술 문서
@@ -1139,8 +1141,80 @@ user.email=[masked]
 
 비밀번호나 토큰이 실수로 GitHub에 업로드된 경우 파일만 삭제하는 것으로 끝내지 않고 해당 비밀번호나 토큰을 즉시 폐기하고 새로 발급해야 합니다.
 
-## 19. GitHub 저장소
+## 19. GitHub 원격 저장소 연동
+
+### 저장소 주소
 
 - [GitHub Repository](https://github.com/potago1414-a11y/ai-codyssey)
 
-> 기존 원격 저장소 정리 후 현재 프로젝트 파일을 업로드하고 GitHub 연동 증거를 추가할 예정입니다.
+### 원격 저장소 연결
+
+다음 명령어로 로컬 Git 저장소와 GitHub 저장소를 연결했습니다.
+
+```powershell
+git remote add origin https://github.com/potago1414-a11y/ai-codyssey.git
+git remote -v
+```
+
+```text
+origin  https://github.com/potago1414-a11y/ai-codyssey.git (fetch)
+origin  https://github.com/potago1414-a11y/ai-codyssey.git (push)
+```
+
+### 기존 원격 이력 확인 및 백업
+
+기존 GitHub 저장소에 커밋 이력이 남아 있어 원격 브랜치를 먼저 가져왔습니다.
+
+```powershell
+git fetch origin
+```
+
+기존 `main`과 `master` 이력을 로컬 백업 브랜치로 보관했습니다.
+
+```powershell
+git branch backup-old-main origin/main
+git branch backup-old-master origin/master
+```
+
+백업 브랜치는 현재 컴퓨터에만 보관하고 GitHub에는 새로 업로드하지 않았습니다.
+
+### 프로젝트 업로드
+
+기존 원격 `main`을 현재 과제 파일로 안전하게 교체하기 위해 다음 명령어를 사용했습니다.
+
+```powershell
+git push -u origin main --force-with-lease
+```
+
+주요 실행 결과:
+
+```text
+To https://github.com/potago1414-a11y/ai-codyssey.git
++ 9504393...286392e main -> main (forced update)
+branch 'main' set up to track 'origin/main'.
+```
+
+`--force-with-lease`는 마지막으로 확인한 원격 상태가 변경되지 않았을 때만 원격 브랜치를 교체하므로 일반 `--force`보다 안전합니다.
+
+### GitHub 업로드 확인
+
+GitHub 저장소에서 다음 파일과 폴더가 표시되는 것을 확인했습니다.
+
+```text
+images/
+site/
+Dockerfile
+README.md
+```
+
+또한 기본 브랜치가 `main`이고 최신 커밋이 `286392e`인 것을 확인했습니다.
+
+### GitHub 연동 증거
+
+#### 터미널 Push 결과
+
+![GitHub Push 성공 결과](./images/14-github-push.png)
+
+#### GitHub 저장소 화면
+
+![GitHub 저장소 및 README](./images/15-github-repository.png)
