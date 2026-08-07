@@ -716,3 +716,431 @@ persistent-data
 ### 실행 증거
 
 ![Docker 볼륨 데이터 영속성 확인](./images/11-volume-persistence.png)
+
+## 11. Git 설정 및 로컬 버전 관리
+
+### Git 사용자 정보와 기본 브랜치 설정
+
+Git 커밋에 사용할 사용자 정보와 기본 브랜치를 설정했습니다.
+
+```powershell
+git config --global user.name "사용자 이름"
+git config --global user.email "사용자 이메일"
+git config --global init.defaultBranch main
+```
+
+설정 확인에는 다음 명령어를 사용했습니다.
+
+```powershell
+git config --global --list
+```
+
+개인정보 보호를 위해 실행 증거에서는 실제 이름과 이메일을 가렸습니다.
+
+```text
+user.name=[configured]
+user.email=[masked]
+init.defaultbranch=main
+```
+
+### 로컬 Git 저장소 생성
+
+현재 프로젝트 폴더를 Git 저장소로 만들었습니다.
+
+```powershell
+git init
+```
+
+```text
+Initialized empty Git repository
+```
+
+### 파일 스테이징
+
+프로젝트 파일을 첫 번째 커밋에 포함하도록 스테이징했습니다.
+
+```powershell
+git add .
+git status
+```
+
+`Dockerfile`, `README.md`, `images` 폴더 및 `site/index.html`이 `Changes to be committed`에 표시되는 것을 확인했습니다.
+
+### 첫 번째 커밋 생성
+
+```powershell
+git commit -m "Complete developer workspace setup"
+```
+
+```text
+[main (root-commit) 90b85b6] Complete developer workspace setup
+14 files changed, 739 insertions(+)
+```
+
+### 커밋 및 작업 상태 확인
+
+```powershell
+git log --oneline -1
+git status
+```
+
+```text
+90b85b6 Complete developer workspace setup
+On branch main
+nothing to commit, working tree clean
+```
+
+현재 프로젝트 파일이 로컬 Git 저장소에 정상적으로 커밋됐음을 확인했습니다.
+
+### Git과 GitHub의 차이
+
+Git은 로컬 컴퓨터에서 파일의 변경 내용과 버전 이력을 관리하는 도구입니다.
+
+GitHub는 Git 저장소를 인터넷의 원격 서버에 보관하고 다른 사람과 공유하거나 협업할 수 있게 해주는 플랫폼입니다.
+
+```text
+Git: 로컬 버전 관리
+GitHub: 원격 저장소 및 협업 플랫폼
+```
+
+### 실행 증거
+
+![Git 설정 및 로컬 커밋 결과](./images/12-git-local.png)
+
+## 12. 트러블슈팅
+
+### 문제 1: PNG 이미지를 VS Code에서 불러오지 못함
+
+#### 문제 상황
+
+`images/01-environment.png` 파일을 클릭했을 때 VS Code에서 다음 오류가 발생했습니다.
+
+```text
+이미지를 로드하는 동안 오류가 발생했습니다.
+```
+
+#### 원인 가설
+
+파일 이름에는 `.png` 확장자가 붙어 있었지만 실제 스크린샷 데이터가 저장되지 않은 빈 파일일 가능성이 있다고 판단했습니다.
+
+#### 확인
+
+파일 속성을 확인한 결과 파일 크기가 `0바이트`였습니다.
+
+```text
+01-environment.png
+Length: 0
+```
+
+VS Code에서 새 파일 기능으로 이름만 `01-environment.png`로 만들었기 때문에 실제 PNG 이미지 데이터가 들어 있지 않았습니다.
+
+#### 해결
+
+빈 PNG 파일을 삭제하고 Windows 캡처 도구로 터미널 화면을 다시 캡처했습니다.
+
+캡처 도구에서 다음 폴더에 실제 이미지로 저장했습니다.
+
+```text
+developer-workspace/images/01-environment.png
+```
+
+다시 저장한 파일의 크기가 약 30KB로 증가했고, VS Code와 README 미리보기에서 이미지가 정상적으로 표시되는 것을 확인했습니다.
+
+#### 배운 점
+
+PNG 파일은 확장자만 `.png`로 작성한다고 이미지가 되는 것이 아닙니다. 캡처 도구나 이미지 편집 프로그램에서 실제 이미지 데이터가 포함된 파일로 저장해야 합니다.
+
+---
+
+### 문제 2: Nginx 로그에서 `favicon.ico` 404 오류 발생
+
+#### 문제 상황
+
+`developer-web` 컨테이너의 로그를 확인했을 때 다음 오류가 기록됐습니다.
+
+```text
+GET /favicon.ico HTTP/1.1" 404
+open() "/usr/share/nginx/html/favicon.ico" failed
+```
+
+처음에는 웹페이지 실행 자체가 실패한 것으로 생각할 수 있었습니다.
+
+#### 원인 가설
+
+Chrome이 브라우저 탭에 표시할 아이콘인 `favicon.ico`를 자동으로 요청했지만, `site` 폴더에 해당 파일이 없어서 발생한 것으로 예상했습니다.
+
+#### 확인
+
+다음 명령어로 웹페이지의 실제 응답을 확인했습니다.
+
+```powershell
+curl.exe http://localhost:8080
+```
+
+정상적인 HTML 내용이 출력됐습니다.
+
+또한 Docker 로그에서 메인 페이지 요청은 상태 코드 `200`으로 기록됐습니다.
+
+```text
+GET / HTTP/1.1" 200
+GET /favicon.ico HTTP/1.1" 404
+```
+
+따라서 HTML 페이지 요청은 성공했고 브라우저 아이콘 요청만 실패한 것을 확인했습니다.
+
+#### 해결 및 대안
+
+파비콘은 이번 과제의 필수 기능이 아니므로 웹 서버 실행에는 영향을 주지 않습니다. 따라서 메인 페이지의 `200` 응답을 기준으로 웹 서버가 정상임을 확인했습니다.
+
+아이콘이 필요한 프로젝트라면 `site` 폴더에 `favicon.ico` 파일을 추가하거나 HTML의 `<head>`에 파비콘 설정을 추가할 수 있습니다.
+
+#### 배운 점
+
+로그에 `error` 또는 `404`가 있다고 해서 전체 서비스가 실패한 것은 아닙니다. 요청 경로와 상태 코드를 함께 확인하여 핵심 기능의 성공 여부를 판단해야 합니다.
+
+### 관련 증거
+
+![Nginx 로그 및 리소스 확인](./images/09-docker-operations.png)
+
+## 13. 컨테이너 중지 및 재실행
+
+Ubuntu 실습 컨테이너를 중지하고 목록에서 상태를 확인한 뒤 다시 실행했습니다.
+
+### 컨테이너 중지
+
+```powershell
+docker stop ubuntu-practice
+```
+
+```text
+ubuntu-practice
+```
+
+### 중지 상태 확인
+
+```powershell
+docker ps -a --filter "name=ubuntu-practice"
+```
+
+```text
+IMAGE          STATUS         NAMES
+ubuntu:22.04   Exited (137)   ubuntu-practice
+```
+
+`docker ps -a`를 사용하여 중지된 컨테이너도 목록에서 확인했습니다.
+
+종료 코드 `137`은 컨테이너의 메인 프로세스가 제한 시간 안에 종료되지 않아 Docker가 강제 종료 신호로 중지를 완료했다는 뜻입니다. 컨테이너 자체는 정상적으로 중지된 상태입니다.
+
+### 컨테이너 재실행
+
+```powershell
+docker start ubuntu-practice
+```
+
+### 재실행 상태 확인
+
+```powershell
+docker ps --filter "name=ubuntu-practice"
+```
+
+```text
+IMAGE          STATUS   NAMES
+ubuntu:22.04   Up       ubuntu-practice
+```
+
+같은 컨테이너가 다시 `Up` 상태로 실행되는 것을 확인했습니다.
+
+### 실행 증거
+
+![Ubuntu 컨테이너 중지 및 재실행](./images/13-docker-stop-start.png)
+
+## 14. 수행 항목 체크리스트
+
+- [x] 실행 환경 및 버전 확인
+- [x] 터미널 현재 경로 및 숨김 파일 확인
+- [x] 파일과 디렉터리 생성·이동·복사·이름 변경·삭제
+- [x] 파일 내용 확인 및 빈 파일 생성
+- [x] 파일 1개와 디렉터리 1개의 권한 변경
+- [x] `755`, `644` 및 `r/w/x` 권한 설명
+- [x] Docker 설치 및 엔진 정상 동작 확인
+- [x] `hello-world` 컨테이너 실행
+- [x] Ubuntu 컨테이너 실행 및 내부 진입
+- [x] `docker exec`와 `docker attach` 차이 확인
+- [x] Docker 이미지 목록 확인
+- [x] 실행 중인 컨테이너와 종료된 컨테이너 목록 확인
+- [x] 컨테이너 중지 및 재실행
+- [x] Docker 로그 확인
+- [x] Docker 리소스 사용량 확인
+- [x] Dockerfile 직접 작성
+- [x] Nginx 기반 사용자 정의 이미지 빌드
+- [x] 8080번 포트 매핑 및 웹 서버 접속
+- [x] 브라우저 주소창과 웹 응답 캡처
+- [x] 8081번 포트를 이용한 바인드 마운트 실행
+- [x] 호스트 파일 변경 전후 비교
+- [x] Docker 볼륨 생성 및 컨테이너 연결
+- [x] 컨테이너 삭제 후 볼륨 데이터 영속성 확인
+- [x] Git 사용자 정보 및 기본 브랜치 설정
+- [x] 로컬 Git 저장소 생성 및 커밋
+- [ ] GitHub 원격 저장소 연결 및 업로드
+- [ ] GitHub 저장소 연동 증거 추가
+
+> GitHub 관련 항목은 기존 원격 저장소의 잘못된 파일을 정리한 후 마지막에 완료할 예정입니다.
+
+## 15. 최종 검증표
+
+| 검증 항목 | 검증 명령어 또는 방법 | 결과 | 증거 |
+|---|---|---|---|
+| 운영체제 및 버전 | `Get-CimInstance Win32_OperatingSystem` | 성공 | [실행 환경](./images/01-environment.png) |
+| Docker 버전 | `docker --version` | 29.6.2 | [실행 환경](./images/01-environment.png) |
+| Git 버전 | `git --version` | 2.55.0.windows.3 | [실행 환경](./images/01-environment.png) |
+| 터미널 기본 조작 | `pwd`, `ls -la`, `touch`, `cat`, `cp`, `mv`, `rm` | 성공 | [터미널 기본 조작](./images/02-terminal-basic.png) |
+| 파일 및 디렉터리 권한 | `chmod`, `ls -ld` | 성공 | [권한 변경 전후](./images/05-permission-before-after.png) |
+| Hello World 실행 | `docker run --name hello-test hello-world` | 성공 | [Hello World](./images/04-hello-world.png) |
+| 이미지 및 컨테이너 목록 | `docker images`, `docker ps`, `docker ps -a` | 성공 | [Docker 목록](./images/03-docker-list.png) |
+| Docker 이미지 빌드 | `docker build -t developer-web:1.0 .` | 성공 | [이미지 빌드](./images/07-docker-build.png) |
+| 포트 매핑 | `docker run -p 8080:80 ...` | 성공 | [컨테이너 실행](./images/08-docker-run.png) |
+| 터미널 웹 응답 | `curl.exe http://localhost:8080` | 성공 | [컨테이너 실행](./images/08-docker-run.png) |
+| 브라우저 접속 | `http://localhost:8080` | 성공 | [브라우저 접속](./images/06-web-browser.png) |
+| 로그 확인 | `docker logs --tail 20 developer-web` | 성공 | [로그 및 리소스](./images/09-docker-operations.png) |
+| 리소스 확인 | `docker stats --no-stream developer-web` | 성공 | [로그 및 리소스](./images/09-docker-operations.png) |
+| 바인드 마운트 | `-v "${PWD}/site:/usr/share/nginx/html:ro"` | 성공 | [변경 전후](./images/10-bind-mount.png) |
+| 볼륨 영속성 | `developer-data:/data` | 성공 | [볼륨 영속성](./images/11-volume-persistence.png) |
+| 컨테이너 중지·재실행 | `docker stop`, `docker start` | 성공 | [중지 및 재실행](./images/13-docker-stop-start.png) |
+| Git 설정 및 커밋 | `git config`, `git log`, `git status` | 성공 | [로컬 Git](./images/12-git-local.png) |
+| GitHub 원격 저장소 | `git remote -v`, `git push` | 진행 예정 | 증거 추가 예정 |
+
+## 16. 프로젝트 구조
+
+```text
+developer-workspace/
+├─ README.md
+├─ Dockerfile
+├─ site/
+│  └─ index.html
+└─ images/
+   ├─ 01-environment.png
+   ├─ 02-terminal-basic.png
+   ├─ 03-docker-list.png
+   ├─ 04-hello-world.png
+   ├─ 05-permission-before-after.png
+   ├─ 06-web-browser.png
+   ├─ 07-docker-build.png
+   ├─ 08-docker-run.png
+   ├─ 09-docker-operations.png
+   ├─ 10-bind-mount.png
+   ├─ 11-volume-persistence.png
+   ├─ 12-git-local.png
+   └─ 13-docker-stop-start.png
+```
+
+- `README.md`: 전체 실습 과정과 실행 결과를 기록한 기술 문서
+- `Dockerfile`: Nginx 기반 사용자 정의 이미지 설정
+- `site/index.html`: Nginx가 제공하는 웹페이지
+- `images`: 명령어와 실행 결과 증거 이미지
+
+## 17. 프로젝트 실행 방법
+
+### 사전 준비
+
+다음 프로그램이 설치되어 있어야 합니다.
+
+- Git
+- Docker Desktop
+- 웹 브라우저
+- PowerShell 또는 기타 터미널
+
+Docker 명령어를 실행하기 전에 Docker Desktop이 실행 중이어야 합니다.
+
+### 저장소 내려받기
+
+GitHub 업로드가 완료된 후 다음 명령어로 저장소를 내려받을 수 있습니다.
+
+```powershell
+git clone https://github.com/potago1414-a11y/ai-codyssey.git
+cd ai-codyssey
+```
+
+### Docker 이미지 빌드
+
+```powershell
+docker build -t developer-web:1.0 .
+```
+
+### 웹 서버 컨테이너 실행
+
+```powershell
+docker run -d --name developer-web -p 8080:80 developer-web:1.0
+```
+
+### 실행 상태 확인
+
+```powershell
+docker ps
+```
+
+결과에서 `developer-web`의 상태가 `Up`이고 포트가 `8080->80`으로 표시되는지 확인합니다.
+
+### 웹 서버 응답 확인
+
+```powershell
+curl.exe http://localhost:8080
+```
+
+브라우저에서는 다음 주소로 접속합니다.
+
+```text
+http://localhost:8080
+```
+
+### 로그 및 리소스 확인
+
+```powershell
+docker logs developer-web
+docker stats --no-stream developer-web
+```
+
+### 컨테이너 중지 및 재실행
+
+```powershell
+docker stop developer-web
+docker start developer-web
+```
+
+### 실습 종료 후 컨테이너 삭제
+
+```powershell
+docker rm -f developer-web
+```
+
+같은 이름의 컨테이너가 이미 존재한다는 오류가 발생하면 기존 컨테이너를 삭제한 후 다시 실행합니다.
+
+```powershell
+docker rm -f developer-web
+docker run -d --name developer-web -p 8080:80 developer-web:1.0
+```
+
+## 18. 보안 및 개인정보 보호
+
+README, 터미널 로그 및 스크린샷에 다음 정보가 포함되지 않도록 확인했습니다.
+
+- GitHub 비밀번호
+- GitHub 액세스 토큰
+- SSH 개인 키
+- 인증 코드
+- 실제 Git 사용자 이메일
+- 불필요한 사용자 경로
+
+Git 사용자 이름과 이메일은 실행 증거에서 다음처럼 가렸습니다.
+
+```text
+user.name=[configured]
+user.email=[masked]
+```
+
+비밀번호나 토큰이 실수로 GitHub에 업로드된 경우 파일만 삭제하는 것으로 끝내지 않고 해당 비밀번호나 토큰을 즉시 폐기하고 새로 발급해야 합니다.
+
+## 19. GitHub 저장소
+
+- [GitHub Repository](https://github.com/potago1414-a11y/ai-codyssey)
+
+> 기존 원격 저장소 정리 후 현재 프로젝트 파일을 업로드하고 GitHub 연동 증거를 추가할 예정입니다.
