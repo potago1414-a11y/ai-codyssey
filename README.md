@@ -982,7 +982,7 @@ ubuntu:22.04   Up       ubuntu-practice
 - [x] Git 사용자 정보 및 기본 브랜치 설정
 - [x] 로컬 Git 저장소 생성 및 커밋
 - [x] GitHub 원격 저장소 연결 및 업로드
-- [ ] GitHub 저장소 연동 증거 추가
+- [x] GitHub 저장소 연동 증거 추가
 
 > GitHub 원격 저장소 연결과 프로젝트 파일 업로드를 완료했습니다.
 
@@ -1007,7 +1007,7 @@ ubuntu:22.04   Up       ubuntu-practice
 | 볼륨 영속성 | `developer-data:/data` | 성공 | [볼륨 영속성](./images/11-volume-persistence.png) |
 | 컨테이너 중지·재실행 | `docker stop`, `docker start` | 성공 | [중지 및 재실행](./images/13-docker-stop-start.png) |
 | Git 설정 및 커밋 | `git config`, `git log`, `git status` | 성공 | [로컬 Git](./images/12-git-local.png) |
-| | GitHub 원격 저장소 | `git remote -v`, `git push` | 성공 | [Push 결과](./images/14-github-push.png) / [저장소 화면](./images/15-github-repository.png) |
+| GitHub 원격 저장소 | `git remote -v`, `git push` | 성공 | [Push 결과](./images/14-github-push.png) / [저장소 화면](./images/15-github-repository.png) |
 
 ## 16. 프로젝트 구조
 
@@ -1207,8 +1207,7 @@ Dockerfile
 README.md
 ```
 
-또한 기본 브랜치가 `main`이고 최신 커밋이 `286392e`인 것을 확인했습니다.
-
+또한 기본 브랜치가 `main`이고 최신 커밋 이력이 정상적으로 표시되는 것을 확인했습니다.
 ### GitHub 연동 증거
 
 #### 터미널 Push 결과
